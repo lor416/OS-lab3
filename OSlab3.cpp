@@ -64,10 +64,12 @@ int main() {
     std::cout << "Enter number of marker threads: ";
     std::cin >> markerThreadsCount;
     int* globalArray = new int[arraySize]();
+
     CRITICAL_SECTION csArray;
     CRITICAL_SECTION csConsole;
     InitializeCriticalSection(&csArray);
     InitializeCriticalSection(&csConsole);
+
     HANDLE* hCannotContinueEvents = new HANDLE[markerThreadsCount];
     HANDLE* hTerminateEvents = new HANDLE[markerThreadsCount];
     HANDLE* hContinueEvents = new HANDLE[markerThreadsCount];
@@ -77,6 +79,7 @@ int main() {
         hTerminateEvents[i] = CreateEvent(NULL, FALSE, FALSE, NULL); // Автоматический сброс
         hContinueEvents[i] = CreateEvent(NULL, FALSE, FALSE, NULL); // Автоматический сброс
     }
+
     std::vector<HANDLE> markerThreads;
     for (int i = 0; i < markerThreadsCount; i++) {
         MarkerData* data = new MarkerData{
@@ -89,6 +92,7 @@ int main() {
     // всем потокам начать работу
     SetEvent(hStartAllEvent);
     int activeThreads = markerThreadsCount;
+    int count = 0;
     while (activeThreads > 0) {
         // Ждем пока все потоки сообщат о блокировке
         WaitForMultipleObjects(activeThreads, hCannotContinueEvents, TRUE, INFINITE);
